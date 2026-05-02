@@ -205,7 +205,7 @@ describe("magic-context hook", () => {
                     parts: [
                         {
                             type: "text",
-                            text: expect.stringContaining("## Magic Status"),
+                            text: expect.stringContaining("## Статус Magic Context"),
                             ignored: true,
                         },
                     ],
@@ -310,7 +310,7 @@ describe("magic-context hook", () => {
                     parts: [
                         {
                             type: "text",
-                            text: expect.stringContaining("No pending operations to flush."),
+                            text: expect.stringContaining("Нет ожидающих операций для выполнения."),
                             ignored: true,
                         },
                     ],
@@ -358,7 +358,7 @@ describe("magic-context hook", () => {
                 body: expect.objectContaining({
                     parts: [
                         expect.objectContaining({
-                            text: "Starting dream run...",
+                            text: "Запускаю dreamer...",
                         }),
                     ],
                 }),
@@ -437,7 +437,7 @@ describe("magic-context hook", () => {
                 body: expect.objectContaining({
                     parts: [
                         expect.objectContaining({
-                            text: "🔍 Preparing augmentation… this may take 2-10s depending on your sidekick provider.",
+                            text: "Готовлю дополнение контекста... это может занять 2-10 с в зависимости от провайдера sidekick.",
                         }),
                     ],
                 }),

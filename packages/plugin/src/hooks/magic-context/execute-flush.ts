@@ -13,7 +13,7 @@ export function executeFlush(db: Database, sessionId: string): string {
         const pendingOps = getPendingOps(db, sessionId);
 
         if (pendingOps.length === 0) {
-            return "No pending operations to flush.";
+            return "Нет ожидающих операций для выполнения.";
         }
 
         let dropped = 0;
@@ -27,15 +27,15 @@ export function executeFlush(db: Database, sessionId: string): string {
         })();
 
         const parts: string[] = [];
-        if (dropped > 0) parts.push(`${dropped} dropped`);
+        if (dropped > 0) parts.push(`сброшено: ${dropped}`);
 
         if (dropped > 0) {
             clearPersistedStickyTurnReminder(db, sessionId);
         }
 
-        return `Flushed: ${parts.join(", ")}. Changes take effect on next message.`;
+        return `Выполнено: ${parts.join(", ")}. Изменения вступят в силу на следующем сообщении.`;
     } catch (error) {
         sessionLog(sessionId, "ctx-flush failed:", error);
-        return `Error: Failed to flush context operations. ${getErrorMessage(error)}`;
+        return `Ошибка: не удалось выполнить операции контекста. ${getErrorMessage(error)}`;
     }
 }

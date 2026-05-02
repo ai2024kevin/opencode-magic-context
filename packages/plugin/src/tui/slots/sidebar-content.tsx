@@ -60,7 +60,7 @@ const TokenBreakdown = (props: {
                 key: "sys",
                 tokens: s.systemPromptTokens,
                 color: COLORS.system,
-                label: "System",
+                label: "Система",
             })
         }
 
@@ -70,7 +70,7 @@ const TokenBreakdown = (props: {
                 key: "comp",
                 tokens: s.compartmentTokens,
                 color: COLORS.compartments,
-                label: "Compartments",
+                label: "Отсеки",
             })
         }
 
@@ -80,7 +80,7 @@ const TokenBreakdown = (props: {
                 key: "fact",
                 tokens: s.factTokens,
                 color: COLORS.facts,
-                label: "Facts",
+                label: "Факты",
             })
         }
 
@@ -90,7 +90,7 @@ const TokenBreakdown = (props: {
                 key: "mem",
                 tokens: s.memoryTokens,
                 color: COLORS.memories,
-                label: "Memories",
+                label: "Память",
             })
         }
 
@@ -101,7 +101,7 @@ const TokenBreakdown = (props: {
                 key: "conv",
                 tokens: s.conversationTokens,
                 color: COLORS.conversation,
-                label: "Conversation",
+                label: "Диалог",
             })
         }
 
@@ -112,7 +112,7 @@ const TokenBreakdown = (props: {
                 key: "tool-calls",
                 tokens: s.toolCallTokens,
                 color: COLORS.toolCalls,
-                label: "Tool Calls",
+                label: "Вызовы tools",
             })
         }
 
@@ -125,7 +125,7 @@ const TokenBreakdown = (props: {
                 key: "tool-defs",
                 tokens: s.toolDefinitionTokens,
                 color: COLORS.toolDefs,
-                label: "Tool Defs",
+                label: "Описания tools",
             })
         }
 
@@ -352,34 +352,34 @@ const SidebarContent = (props: {
                     <b>Historian</b>
                 </text>
                 {s()?.historianRunning ? (
-                    <text fg={props.theme.warning}>compacting ⟳</text>
+                    <text fg={props.theme.warning}>сжимает ⟳</text>
                 ) : (
-                    <text fg={props.theme.textMuted}>idle</text>
+                    <text fg={props.theme.textMuted}>ожидает</text>
                 )}
             </box>
             <StatRow
                 theme={props.theme}
-                label="Compartments"
+                label="Отсеки"
                 value={String(s()?.compartmentCount ?? 0)}
             />
             <StatRow
                 theme={props.theme}
-                label="Facts"
+                label="Факты"
                 value={String(s()?.factCount ?? 0)}
             />
 
             {/* Memory section */}
-            <SectionHeader theme={props.theme} title="Memory" />
+            <SectionHeader theme={props.theme} title="Память" />
             <StatRow
                 theme={props.theme}
-                label="Memories"
+                label="Записи"
                 value={String(s()?.memoryCount ?? 0)}
                 accent
             />
             {(s()?.memoryBlockCount ?? 0) > 0 && (
                 <StatRow
                     theme={props.theme}
-                    label="Injected"
+                    label="Вставлено"
                     value={String(s()!.memoryBlockCount)}
                     dim
                 />
@@ -390,19 +390,19 @@ const SidebarContent = (props: {
                 (s()?.sessionNoteCount ?? 0) > 0 ||
                 (s()?.readySmartNoteCount ?? 0) > 0) && (
                 <>
-                    <SectionHeader theme={props.theme} title="Status" />
+                    <SectionHeader theme={props.theme} title="Статус" />
                     {(s()?.pendingOpsCount ?? 0) > 0 && (
                         <StatRow
                             theme={props.theme}
-                            label="Queue"
-                            value={`${s()!.pendingOpsCount} pending`}
+                            label="Очередь"
+                            value={`${s()!.pendingOpsCount} ожидает`}
                             warning
                         />
                     )}
                     {(s()?.sessionNoteCount ?? 0) > 0 && (
                         <StatRow
                             theme={props.theme}
-                            label="Notes"
+                            label="Заметки"
                             value={String(s()!.sessionNoteCount)}
                         />
                     )}
@@ -410,7 +410,7 @@ const SidebarContent = (props: {
                         <StatRow
                             theme={props.theme}
                             label="Smart Notes"
-                            value={`${s()!.readySmartNoteCount} ready`}
+                            value={`${s()!.readySmartNoteCount} готово`}
                             accent
                         />
                     )}
@@ -423,7 +423,7 @@ const SidebarContent = (props: {
                     <SectionHeader theme={props.theme} title="Dreamer" />
                     <StatRow
                         theme={props.theme}
-                        label="Last run"
+                        label="Последний запуск"
                         value={relativeTime(s()!.lastDreamerRunAt!)}
                         dim
                     />

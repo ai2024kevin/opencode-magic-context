@@ -4,24 +4,24 @@ export function getMagicContextBuiltinCommands(): BuiltinCommandConfig {
     return {
         "ctx-status": {
             template: "ctx-status",
-            description: "Show magic context status, pending queue, cache TTL, and debug info",
+            description: "Показать статус Magic Context, очередь, TTL кеша и отладочную информацию",
         },
         "ctx-recomp": {
             template: "ctx-recomp",
             description:
-                "Rebuild compartments and facts from raw history without publishing partial results",
+                "Пересобрать отсеки и факты из сырой истории без публикации частичных результатов",
         },
         "ctx-flush": {
             template: "ctx-flush",
-            description: "Force-process all pending magic context operations immediately",
+            description: "Немедленно выполнить все ожидающие операции Magic Context",
         },
         "ctx-aug": {
             template: "ctx-aug",
-            description: "Augment your prompt with project memory context via sidekick agent",
+            description: "Дополнить запрос контекстом памяти проекта через агента sidekick",
         },
         "ctx-dream": {
             template: "ctx-dream",
-            description: "Run the hidden dreamer maintenance pass for this project now",
+            description: "Запустить скрытое обслуживание dreamer для этого проекта сейчас",
         },
     };
 }

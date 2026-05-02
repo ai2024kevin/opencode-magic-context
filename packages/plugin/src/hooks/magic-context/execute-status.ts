@@ -30,11 +30,11 @@ function formatExecuteThreshold(
 ): string {
     if (mode === "tokens" && contextLimit > 0) {
         const tokens = Math.floor((thresholdPercentage / 100) * contextLimit);
-        return `${tokens.toLocaleString()} tokens (${thresholdPercentage.toFixed(1)}% of ${contextLimit.toLocaleString()}) [token-mode]`;
+        return `${tokens.toLocaleString()} токенов (${thresholdPercentage.toFixed(1)}% из ${contextLimit.toLocaleString()}) [режим токенов]`;
     }
     if (contextLimit > 0) {
         const tokens = Math.floor((thresholdPercentage / 100) * contextLimit);
-        return `${thresholdPercentage}% (${tokens.toLocaleString()} of ${contextLimit.toLocaleString()})`;
+        return `${thresholdPercentage}% (${tokens.toLocaleString()} из ${contextLimit.toLocaleString()})`;
     }
     return `${thresholdPercentage}%`;
 }
@@ -110,52 +110,52 @@ export function executeStatus(
                   : 0;
 
         const lines: string[] = [
-            "## Magic Status",
+            "## Статус Magic Context",
             "",
-            `**Session:** ${sessionId}`,
-            `**Tag counter:** ${meta.counter}`,
+            `**Сессия:** ${sessionId}`,
+            `**Счётчик тегов:** ${meta.counter}`,
             "",
-            "### Tags",
-            `- Active: ${activeTags.length} (~${formatBytes(totalBytes)})`,
-            `- Dropped: ${droppedTags.length}`,
-            `- Total: ${tags.length}`,
+            "### Теги",
+            `- Активные: ${activeTags.length} (~${formatBytes(totalBytes)})`,
+            `- Сброшенные: ${droppedTags.length}`,
+            `- Всего: ${tags.length}`,
             "",
-            "### Pending Queue",
-            `- Drops: ${pendingOps.length}`,
-            `- Total queued: ${pendingOps.length}`,
+            "### Очередь операций",
+            `- Сбросы: ${pendingOps.length}`,
+            `- Всего в очереди: ${pendingOps.length}`,
             "",
             ...(meta.lastTransformError
-                ? ["### Last Transform Error", `- ${meta.lastTransformError}`, ""]
+                ? ["### Последняя ошибка преобразования", `- ${meta.lastTransformError}`, ""]
                 : []),
-            "### Cache TTL",
-            `- Configured: ${meta.cacheTtl}`,
-            `- Last response: ${meta.lastResponseTime > 0 ? `${Math.round(elapsed / 1000)}s ago` : "never"}`,
-            `- Remaining: ${cacheExpired ? "expired" : `${Math.round(remainingMs / 1000)}s`}`,
-            `- Queue will auto-execute: ${cacheExpired ? "yes (cache expired)" : `when TTL expires or context >= ${executeThresholdPercentage}%`}`,
+            "### TTL кеша",
+            `- Настроено: ${meta.cacheTtl}`,
+            `- Последний ответ: ${meta.lastResponseTime > 0 ? `${Math.round(elapsed / 1000)} с назад` : "никогда"}`,
+            `- Осталось: ${cacheExpired ? "истёк" : `${Math.round(remainingMs / 1000)} с`}`,
+            `- Очередь выполнится автоматически: ${cacheExpired ? "да (кеш истёк)" : `когда истечёт TTL или контекст будет >= ${executeThresholdPercentage}%`}`,
             "",
-            "### Rolling Nudges",
-            `- Execute threshold: ${formatExecuteThreshold(executeThresholdPercentage, thresholdMode, displayContextLimit)}`,
-            `- Rolling anchor: ${meta.lastNudgeTokens.toLocaleString()} tokens`,
-            `- Effective interval: ${nudgeInterval.toLocaleString()} tokens`,
-            `- Next rolling nudge after: ${(meta.lastNudgeTokens + nudgeInterval).toLocaleString()} tokens`,
-            `- Current band: ${formatRollingNudgeBand(currentBand)}`,
-            `- Last fired band: ${formatRollingNudgeBand(meta.lastNudgeBand)}`,
-            `- Last input tokens: ${meta.lastInputTokens.toLocaleString()} tokens`,
+            "### Напоминания о сжатии",
+            `- Порог выполнения: ${formatExecuteThreshold(executeThresholdPercentage, thresholdMode, displayContextLimit)}`,
+            `- Точка отсчёта: ${meta.lastNudgeTokens.toLocaleString()} токенов`,
+            `- Эффективный интервал: ${nudgeInterval.toLocaleString()} токенов`,
+            `- Следующее напоминание после: ${(meta.lastNudgeTokens + nudgeInterval).toLocaleString()} токенов`,
+            `- Текущий диапазон: ${formatRollingNudgeBand(currentBand)}`,
+            `- Последний сработавший диапазон: ${formatRollingNudgeBand(meta.lastNudgeBand)}`,
+            `- Последние входные токены: ${meta.lastInputTokens.toLocaleString()} токенов`,
             "",
-            `**Protected tags:** ${protectedTags}`,
-            `**Subagent session:** ${meta.isSubagent}`,
+            `**Защищённые теги:** ${protectedTags}`,
+            `**Сессия субагента:** ${meta.isSubagent}`,
         ];
 
         if (meta.lastContextPercentage > 0 || meta.lastInputTokens > 0) {
             lines.push(
                 "",
-                "### Context Usage",
-                `- Last percentage: ${meta.lastContextPercentage.toFixed(1)}%`,
-                `- Last input tokens: ${meta.lastInputTokens.toLocaleString()}`,
-                `- Resolved context limit: ${displayContextLimit > 0 ? displayContextLimit.toLocaleString() : "unknown"}`,
-                `- Proactive compartment evaluation: ${proactiveCompartmentTrigger}%`,
-                `- Post-drop target for historian: ${(executeThresholdPercentage * POST_DROP_TARGET_RATIO).toFixed(0)}% (${executeThresholdPercentage}% * ${POST_DROP_TARGET_RATIO})`,
-                `- Commit cluster trigger: ${commitClusterTrigger?.enabled !== false ? `enabled (min ${commitClusterTrigger?.min_clusters ?? 3} clusters)` : "disabled"}, tail-size trigger: > 3x compartment budget`,
+                "### Использование контекста",
+                `- Последний процент: ${meta.lastContextPercentage.toFixed(1)}%`,
+                `- Последние входные токены: ${meta.lastInputTokens.toLocaleString()}`,
+                `- Определённый лимит контекста: ${displayContextLimit > 0 ? displayContextLimit.toLocaleString() : "неизвестно"}`,
+                `- Проактивная оценка отсеков: ${proactiveCompartmentTrigger}%`,
+                `- Цель после сброса для historian: ${(executeThresholdPercentage * POST_DROP_TARGET_RATIO).toFixed(0)}% (${executeThresholdPercentage}% * ${POST_DROP_TARGET_RATIO})`,
+                `- Триггер кластеров коммитов: ${commitClusterTrigger?.enabled !== false ? `включён (мин. ${commitClusterTrigger?.min_clusters ?? 3} кластера)` : "отключён"}, триггер размера хвоста: > 3x бюджета отсеков`,
             );
         }
 
@@ -186,20 +186,20 @@ export function executeStatus(
 
         lines.push(
             "",
-            "### History Compression",
-            `- Compartments: ${compartments.length}`,
-            `- Facts: ${facts.length}`,
-            `- History block: ~${historyBlockTokens.toLocaleString()} tokens`,
+            "### Сжатие истории",
+            `- Отсеки: ${compartments.length}`,
+            `- Факты: ${facts.length}`,
+            `- Блок истории: ~${historyBlockTokens.toLocaleString()} токенов`,
             ...(budgetTokens
                 ? [
-                      `- Compression budget: ~${budgetTokens.toLocaleString()} tokens (${budgetUsage}% used)`,
-                      `- Compressor fires: when history block exceeds budget after historian run`,
+                      `- Бюджет сжатия: ~${budgetTokens.toLocaleString()} токенов (использовано ${budgetUsage}%)`,
+                      `- Компрессор запускается: когда блок истории превышает бюджет после запуска historian`,
                   ]
-                : [`- Compression budget: not configured (history_budget_percentage not set)`]),
+                : [`- Бюджет сжатия: не настроен (history_budget_percentage не задан)`]),
         );
 
         if (pendingOps.length > 0) {
-            lines.push("", "### Queued Operations");
+            lines.push("", "### Операции в очереди");
             for (const op of pendingOps) {
                 lines.push(`- §${op.tagId}§ → ${op.operation}`);
             }
@@ -208,6 +208,6 @@ export function executeStatus(
         return lines.join("\n");
     } catch (error) {
         sessionLog(sessionId, "ctx-status failed:", error);
-        return `Error: Failed to read context status. ${getErrorMessage(error)}`;
+        return `Ошибка: не удалось прочитать статус контекста. ${getErrorMessage(error)}`;
     }
 }

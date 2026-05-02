@@ -81,29 +81,29 @@ function addMagicContextTuiPlugin(): { ok: boolean; updated: boolean } {
 
 function showConflictDialog(api: TuiPluginApi, directory: string, reasons: string[], conflicts: ReturnType<typeof detectConflicts>["conflicts"]) {
     api.ui.dialog.replace(() => (
-        <api.ui.DialogConfirm
-            title="⚠️ Magic Context Disabled"
-            message={`${reasons.join("\n")}\n\nFix these conflicts automatically?`}
+            <api.ui.DialogConfirm
+            title="Magic Context отключён"
+            message={`${reasons.join("\n")}\n\nИсправить эти конфликты автоматически?`}
             onConfirm={() => {
                 const actions = fixConflicts(directory, conflicts)
                 const actionSummary = actions.length > 0
                     ? actions.map(a => `• ${a}`).join("\n")
-                    : "No changes needed"
+                    : "Изменения не требуются"
                 // DialogConfirm calls dialog.clear() after onConfirm, so defer the next dialog
                 setTimeout(() => {
                     api.ui.dialog.replace(() => (
                         <api.ui.DialogAlert
-                            title="✅ Configuration Fixed"
-                            message={`${actionSummary}\n\nPlease restart OpenCode for changes to take effect.`}
+                            title="Конфигурация исправлена"
+                            message={`${actionSummary}\n\nПерезапустите OpenCode, чтобы изменения вступили в силу.`}
                             onConfirm={() => {
-                                api.ui.toast({ message: "Restart OpenCode to enable Magic Context", variant: "warning", duration: 10000 })
+                                api.ui.toast({ message: "Перезапустите OpenCode, чтобы включить Magic Context", variant: "warning", duration: 10000 })
                             }}
                         />
                     ))
                 }, 50)
             }}
             onCancel={() => {
-                api.ui.toast({ message: "Magic Context remains disabled. Run: bunx --bun @cortexkit/opencode-magic-context@latest doctor", variant: "warning", duration: 5000 })
+                api.ui.toast({ message: "Magic Context остаётся отключённым. Запустите: bunx --bun @cortexkit/opencode-magic-context@latest doctor", variant: "warning", duration: 5000 })
             }}
         />
     ))
@@ -112,15 +112,15 @@ function showConflictDialog(api: TuiPluginApi, directory: string, reasons: strin
 function showTuiSetupDialog(api: TuiPluginApi) {
     api.ui.dialog.replace(() => (
         <api.ui.DialogConfirm
-            title="✨ Enable Magic Context Sidebar"
+            title="Включить боковую панель Magic Context"
             message={[
-                "Magic Context can show a sidebar with live context breakdown,",
-                "token usage, historian status, memory counts, and dreamer info.",
+                "Magic Context может показывать боковую панель с живой разбивкой контекста,",
+                "использованием токенов, статусом historian, количеством записей памяти и информацией dreamer.",
                 "",
-                "This requires adding the plugin to your tui.json config",
-                "(OpenCode's TUI plugin configuration file).",
+                "Для этого нужно добавить плагин в конфиг tui.json",
+                "(файл настройки TUI-плагинов OpenCode).",
                 "",
-                "Add it now?",
+                "Добавить сейчас?",
             ].join("\n")}
             onConfirm={() => {
                 const result = addMagicContextTuiPlugin()
@@ -128,10 +128,10 @@ function showTuiSetupDialog(api: TuiPluginApi) {
                     setTimeout(() => {
                         api.ui.dialog.replace(() => (
                             <api.ui.DialogAlert
-                                title="❌ Setup Failed"
-                                message={'Could not update tui.json automatically. Add the plugin manually:\n\n  { "plugin": ["@cortexkit/opencode-magic-context"] }'}
+                                title="Настройка не удалась"
+                                message={'Не удалось автоматически обновить tui.json. Добавьте плагин вручную:\n\n  { "plugin": ["@cortexkit/opencode-magic-context"] }'}
                                 onConfirm={() => {
-                                    api.ui.toast({ message: "Add plugin to tui.json manually", variant: "warning", duration: 5000 })
+                                    api.ui.toast({ message: "Добавьте плагин в tui.json вручную", variant: "warning", duration: 5000 })
                                 }}
                             />
                         ))
@@ -142,17 +142,17 @@ function showTuiSetupDialog(api: TuiPluginApi) {
                 setTimeout(() => {
                     api.ui.dialog.replace(() => (
                         <api.ui.DialogAlert
-                            title="✅ Sidebar Enabled"
-                            message="tui.json updated with Magic Context plugin.\n\nPlease restart OpenCode to see the sidebar."
+                            title="Боковая панель включена"
+                            message="tui.json обновлён плагином Magic Context.\n\nПерезапустите OpenCode, чтобы увидеть боковую панель."
                             onConfirm={() => {
-                                api.ui.toast({ message: "Restart OpenCode to see the sidebar", variant: "warning", duration: 10000 })
+                                api.ui.toast({ message: "Перезапустите OpenCode, чтобы увидеть боковую панель", variant: "warning", duration: 10000 })
                             }}
                         />
                     ))
                 }, 50)
             }}
             onCancel={() => {
-                api.ui.toast({ message: "You can add the sidebar later via: bunx --bun @cortexkit/opencode-magic-context@latest doctor", variant: "info", duration: 5000 })
+                api.ui.toast({ message: "Боковую панель можно добавить позже: bunx --bun @cortexkit/opencode-magic-context@latest doctor", variant: "info", duration: 5000 })
             }}
         />
     ))
@@ -172,10 +172,10 @@ function fmtBytes(n: number): string {
 
 function relTime(ms: number): string {
     const d = Date.now() - ms
-    if (d < 60_000) return "just now"
-    if (d < 3_600_000) return `${Math.floor(d / 60_000)}m ago`
-    if (d < 86_400_000) return `${Math.floor(d / 3_600_000)}h ago`
-    return `${Math.floor(d / 86_400_000)}d ago`
+    if (d < 60_000) return "только что"
+    if (d < 3_600_000) return `${Math.floor(d / 60_000)} мин назад`
+    if (d < 86_400_000) return `${Math.floor(d / 3_600_000)} ч назад`
+    return `${Math.floor(d / 86_400_000)} д назад`
 }
 
 function getSessionId(api: TuiPluginApi): string | null {
@@ -227,35 +227,35 @@ const StatusDialog = (props: { api: TuiPluginApi; s: StatusDetail }) => {
         const segs: Array<{ label: string; tokens: number; color: string; detail?: string }> = []
 
         if (d.systemPromptTokens > 0)
-            segs.push({ label: "System", tokens: d.systemPromptTokens, color: COLORS.system })
+            segs.push({ label: "Система", tokens: d.systemPromptTokens, color: COLORS.system })
         if (d.compartmentTokens > 0)
             segs.push({
-                label: "Compartments",
+                label: "Отсеки",
                 tokens: d.compartmentTokens,
                 color: COLORS.compartments,
                 detail: `(${d.compartmentCount})`,
             })
         if (d.factTokens > 0)
             segs.push({
-                label: "Facts",
+                label: "Факты",
                 tokens: d.factTokens,
                 color: COLORS.facts,
                 detail: `(${d.factCount})`,
             })
         if (d.memoryTokens > 0)
             segs.push({
-                label: "Memories",
+                label: "Память",
                 tokens: d.memoryTokens,
                 color: COLORS.memories,
                 detail: `(${d.memoryBlockCount})`,
             })
 
         if (d.conversationTokens > 0)
-            segs.push({ label: "Conversation", tokens: d.conversationTokens, color: COLORS.conversation })
+            segs.push({ label: "Диалог", tokens: d.conversationTokens, color: COLORS.conversation })
         if (d.toolCallTokens > 0)
-            segs.push({ label: "Tool Calls", tokens: d.toolCallTokens, color: COLORS.toolCalls })
+            segs.push({ label: "Вызовы tools", tokens: d.toolCallTokens, color: COLORS.toolCalls })
         if (d.toolDefinitionTokens > 0)
-            segs.push({ label: "Tool Defs", tokens: d.toolDefinitionTokens, color: COLORS.toolDefs })
+            segs.push({ label: "Описания tools", tokens: d.toolDefinitionTokens, color: COLORS.toolDefs })
 
         return { segs, total }
     }
@@ -286,15 +286,15 @@ const StatusDialog = (props: { api: TuiPluginApi; s: StatusDetail }) => {
         <box flexDirection="column" width="100%" paddingLeft={2} paddingRight={2} paddingTop={1} paddingBottom={1}>
             {/* Title */}
             <box justifyContent="center" width="100%" marginBottom={1} flexDirection="row" gap={2}>
-                <text fg={t().accent}><b>⚡ Magic Context Status</b></text>
+                <text fg={t().accent}><b>Статус Magic Context</b></text>
                 <text fg={t().textMuted}>v{packageJson.version}</text>
             </box>
 
             {/* Context summary line */}
             <box flexDirection="row" justifyContent="space-between" width="100%">
-                <text fg={t().text}>Context</text>
+                <text fg={t().text}>Контекст</text>
                 <text fg={s().usagePercentage >= 80 ? t().error : s().usagePercentage >= 65 ? t().warning : t().accent}>
-                    <b>{s().usagePercentage.toFixed(1)}%</b> · {fmt(s().inputTokens)} / {contextLimit() > 0 ? fmt(contextLimit()) : "?"} tokens
+                    <b>{s().usagePercentage.toFixed(1)}%</b> · {fmt(s().inputTokens)} / {contextLimit() > 0 ? fmt(contextLimit()) : "?"} токенов
                 </text>
             </box>
 
@@ -322,49 +322,49 @@ const StatusDialog = (props: { api: TuiPluginApi; s: StatusDetail }) => {
             <box flexDirection="row" width="100%" marginTop={1} gap={4}>
                 {/* Left column */}
                 <box flexDirection="column" flexGrow={1} flexBasis={0}>
-                    <text fg={t().text}><b>Tags</b></text>
-                    <R t={t()} l="Active" v={`${s().activeTags} (~${fmtBytes(s().activeBytes)})`} />
-                    <R t={t()} l="Dropped" v={String(s().droppedTags)} />
-                    <R t={t()} l="Total" v={String(s().totalTags)} fg={t().textMuted} />
+                    <text fg={t().text}><b>Теги</b></text>
+                    <R t={t()} l="Активные" v={`${s().activeTags} (~${fmtBytes(s().activeBytes)})`} />
+                    <R t={t()} l="Сброшенные" v={String(s().droppedTags)} />
+                    <R t={t()} l="Всего" v={String(s().totalTags)} fg={t().textMuted} />
                     <box marginTop={1}>
-                        <text fg={t().text}><b>Pending Queue</b></text>
+                        <text fg={t().text}><b>Очередь операций</b></text>
                     </box>
-                    <R t={t()} l="Drops" v={String(s().pendingOpsCount)} fg={s().pendingOpsCount > 0 ? t().warning : t().textMuted} />
+                    <R t={t()} l="Сбросы" v={String(s().pendingOpsCount)} fg={s().pendingOpsCount > 0 ? t().warning : t().textMuted} />
                     <box marginTop={1}>
-                        <text fg={t().text}><b>Cache TTL</b></text>
+                        <text fg={t().text}><b>TTL кеша</b></text>
                     </box>
-                    <R t={t()} l="Configured" v={s().cacheTtl} />
-                    <R t={t()} l="Last response" v={s().lastResponseTime > 0 ? `${Math.round(elapsed() / 1000)}s ago` : "never"} />
-                    <R t={t()} l="Remaining" v={s().cacheExpired ? "expired" : `${Math.round(s().cacheRemainingMs / 1000)}s`} fg={s().cacheExpired ? t().warning : t().textMuted} />
-                    <R t={t()} l="Auto-execute" v={s().cacheExpired ? "yes (expired)" : `at TTL or ≥${s().executeThreshold}%`} fg={t().textMuted} />
+                    <R t={t()} l="Настроено" v={s().cacheTtl} />
+                    <R t={t()} l="Последний ответ" v={s().lastResponseTime > 0 ? `${Math.round(elapsed() / 1000)} с назад` : "никогда"} />
+                    <R t={t()} l="Осталось" v={s().cacheExpired ? "истёк" : `${Math.round(s().cacheRemainingMs / 1000)} с`} fg={s().cacheExpired ? t().warning : t().textMuted} />
+                    <R t={t()} l="Автовыполнение" v={s().cacheExpired ? "да (истёк)" : `при TTL или ≥${s().executeThreshold}%`} fg={t().textMuted} />
                     <box marginTop={1}>
-                        <text fg={t().text}><b>Memory</b></text>
+                        <text fg={t().text}><b>Память</b></text>
                     </box>
-                    <R t={t()} l="Active" v={String(s().memoryCount)} fg={t().accent} />
-                    <R t={t()} l="Injected" v={String(s().memoryBlockCount)} fg={t().textMuted} />
+                    <R t={t()} l="Активные" v={String(s().memoryCount)} fg={t().accent} />
+                    <R t={t()} l="Вставлено" v={String(s().memoryBlockCount)} fg={t().textMuted} />
                 </box>
                 {/* Right column */}
                 <box flexDirection="column" flexGrow={1} flexBasis={0}>
-                    <text fg={t().text}><b>Rolling Nudges</b></text>
-                    <R t={t()} l="Execute threshold" v={`${s().executeThreshold}%`} />
-                    <R t={t()} l="Nudge anchor" v={`${fmt(s().lastNudgeTokens)} tok`} />
-                    <R t={t()} l="Interval" v={`${fmt(s().nudgeInterval)} tok`} fg={t().textMuted} />
-                    <R t={t()} l="Next nudge after" v={`${fmt(s().nextNudgeAfter)} tok`} />
-                    {s().lastNudgeBand ? <R t={t()} l="Current band" v={s().lastNudgeBand} /> : null}
+                    <text fg={t().text}><b>Напоминания</b></text>
+                    <R t={t()} l="Порог выполнения" v={`${s().executeThreshold}%`} />
+                    <R t={t()} l="Точка отсчёта" v={`${fmt(s().lastNudgeTokens)} ток.`} />
+                    <R t={t()} l="Интервал" v={`${fmt(s().nudgeInterval)} ток.`} fg={t().textMuted} />
+                    <R t={t()} l="Следующее после" v={`${fmt(s().nextNudgeAfter)} ток.`} />
+                    {s().lastNudgeBand ? <R t={t()} l="Текущий диапазон" v={s().lastNudgeBand} /> : null}
                     <box marginTop={1}>
-                        <text fg={t().text}><b>Context Details</b></text>
+                        <text fg={t().text}><b>Детали контекста</b></text>
                     </box>
-                    <R t={t()} l="Protected tags" v={String(s().protectedTagCount)} fg={t().textMuted} />
-                    <R t={t()} l="Subagent" v={s().isSubagent ? "yes" : "no"} fg={t().textMuted} />
+                    <R t={t()} l="Защищённые теги" v={String(s().protectedTagCount)} fg={t().textMuted} />
+                    <R t={t()} l="Субагент" v={s().isSubagent ? "да" : "нет"} fg={t().textMuted} />
                     <box marginTop={1}>
-                        <text fg={t().text}><b>History Compression</b></text>
+                        <text fg={t().text}><b>Сжатие истории</b></text>
                     </box>
-                    <R t={t()} l="History block" v={`~${fmt(s().historyBlockTokens)} tok`} />
+                    <R t={t()} l="Блок истории" v={`~${fmt(s().historyBlockTokens)} ток.`} />
                     {s().compressionBudget != null && (
-                        <R t={t()} l="Budget" v={`~${fmt(s().compressionBudget!)} tok (${s().compressionUsage} used)`} />
+                        <R t={t()} l="Бюджет" v={`~${fmt(s().compressionBudget!)} ток. (${s().compressionUsage} использовано)`} />
                     )}
                     {s().lastDreamerRunAt && (
-                        <R t={t()} l="Dreamer" v={`last ${relTime(s().lastDreamerRunAt!)}`} fg={t().textMuted} />
+                        <R t={t()} l="Dreamer" v={`последний: ${relTime(s().lastDreamerRunAt!)}`} fg={t().textMuted} />
                     )}
                 </box>
             </box>
@@ -378,7 +378,7 @@ const StatusDialog = (props: { api: TuiPluginApi; s: StatusDetail }) => {
 
             {/* Footer */}
             <box marginTop={1} justifyContent="flex-end" width="100%">
-                <text fg={t().textMuted}>Esc to close</text>
+                <text fg={t().textMuted}>Esc — закрыть</text>
             </box>
         </box>
     )
@@ -411,28 +411,28 @@ function getModelKeyFromMessages(api: TuiPluginApi, sessionId: string): string |
 function showRecompDialog(api: TuiPluginApi) {
     const sessionId = getSessionId(api)
     if (!sessionId) {
-        api.ui.toast({ message: "No active session", variant: "warning" })
+        api.ui.toast({ message: "Нет активной сессии", variant: "warning" })
         return
     }
 
     void getCompartmentCount(sessionId).then((count) => {
         api.ui.dialog.replace(() => (
             <api.ui.DialogConfirm
-                title="⚠️ Recomp Confirmation"
+                title="Подтверждение пересборки"
                 message={[
-                    `You have ${count} compartments.`,
+                    `Сейчас отсеков: ${count}.`,
                     "",
-                    "Recomp will regenerate all compartments and facts from raw history.",
-                    "This may take a long time and consume significant tokens.",
+                    "Пересборка заново создаст все отсеки и факты из сырой истории.",
+                    "Это может занять много времени и использовать значительный объём токенов.",
                     "",
-                    "Proceed?",
+                    "Продолжить?",
                 ].join("\n")}
                 onConfirm={() => {
                     void requestRecomp(sessionId)
-                    api.ui.toast({ message: "Recomp requested — historian will start shortly", variant: "info", duration: 5000 })
+                    api.ui.toast({ message: "Пересборка запрошена — historian скоро запустится", variant: "info", duration: 5000 })
                 }}
                 onCancel={() => {
-                    api.ui.toast({ message: "Recomp cancelled", variant: "info", duration: 3000 })
+                    api.ui.toast({ message: "Пересборка отменена", variant: "info", duration: 3000 })
                 }}
             />
         ))
@@ -442,7 +442,7 @@ function showRecompDialog(api: TuiPluginApi) {
 function showStatusDialog(api: TuiPluginApi) {
     const sessionId = getSessionId(api)
     if (!sessionId) {
-        api.ui.toast({ message: "No active session", variant: "warning" })
+        api.ui.toast({ message: "Нет активной сессии", variant: "warning" })
         return
     }
 
@@ -467,7 +467,7 @@ const tui: TuiPlugin = async (api, _options, meta) => {
     // of sendIgnoredMessage.
     api.command.register(() => [
         {
-            title: "Magic Context: Status",
+            title: "Magic Context: статус",
             value: "magic-context.status",
             category: "Magic Context",
             onSelect() {
@@ -475,7 +475,7 @@ const tui: TuiPlugin = async (api, _options, meta) => {
             },
         },
         {
-            title: "Magic Context: Recomp",
+            title: "Magic Context: пересборка",
             value: "magic-context.recomp",
             category: "Magic Context",
             onSelect() {

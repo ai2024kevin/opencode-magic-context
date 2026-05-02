@@ -53,22 +53,25 @@ export function parseRecompArgs(
     if (!match) {
         return {
             kind: "error",
-            message: `Invalid /ctx-recomp arguments: \`${trimmed}\`.\n\nUsage:\n- \`/ctx-recomp\` — full rebuild from message 1 to the protected tail\n- \`/ctx-recomp <start>-<end>\` — partial rebuild of a message range (e.g. \`/ctx-recomp 1-11322\`)`,
+            message: `Некорректные аргументы /ctx-recomp: \`${trimmed}\`.\n\nИспользование:\n- \`/ctx-recomp\` — полная пересборка от сообщения 1 до защищённого хвоста\n- \`/ctx-recomp <start>-<end>\` — частичная пересборка диапазона сообщений (например, \`/ctx-recomp 1-11322\`)`,
         };
     }
 
     const start = Number.parseInt(match[1], 10);
     const end = Number.parseInt(match[2], 10);
     if (!Number.isFinite(start) || !Number.isFinite(end)) {
-        return { kind: "error", message: "Range values must be finite integers." };
+        return {
+            kind: "error",
+            message: "Значения диапазона должны быть конечными целыми числами.",
+        };
     }
     if (start < 1) {
-        return { kind: "error", message: `Start must be >= 1 (got ${start}).` };
+        return { kind: "error", message: `Начало должно быть >= 1 (получено ${start}).` };
     }
     if (end < start) {
         return {
             kind: "error",
-            message: `End must be >= start (got ${start}-${end}).`,
+            message: `Конец должен быть >= начала (получено ${start}-${end}).`,
         };
     }
 
@@ -120,7 +123,7 @@ async function executeAugmentation(
     if (!deps.sidekick?.config) {
         await deps.sendNotification(
             sessionId,
-            "## /ctx-aug\n\nSidekick is not configured. Add sidekick settings to `magic-context.jsonc` to use /ctx-aug.",
+            "## /ctx-aug\n\nSidekick не настроен. Добавьте настройки sidekick в `magic-context.jsonc`, чтобы использовать /ctx-aug.",
             {},
         );
         throwSentinel("CTX-AUG");
@@ -130,7 +133,7 @@ async function executeAugmentation(
     if (prompt.length === 0) {
         await deps.sendNotification(
             sessionId,
-            "## /ctx-aug\n\nUsage: `/ctx-aug <your prompt>`\n\nProvide a prompt to augment with project memory context.",
+            "## /ctx-aug\n\nИспользование: `/ctx-aug <ваш запрос>`\n\nУкажите запрос, который нужно дополнить контекстом памяти проекта.",
             {},
         );
         throwSentinel("CTX-AUG");
@@ -139,7 +142,7 @@ async function executeAugmentation(
     // Step 1: Show "preparing" notification (hidden from LLM)
     await deps.sendNotification(
         sessionId,
-        "🔍 Preparing augmentation… this may take 2-10s depending on your sidekick provider.",
+        "Готовлю дополнение контекста... это может занять 2-10 с в зависимости от провайдера sidekick.",
         {},
     );
 
@@ -175,19 +178,19 @@ function summarizeDreamResult(result: DreamRunResult): string {
     const taskLines = result.tasks.map((task: DreamRunResult["tasks"][number]) => {
         const seconds = (task.durationMs / 1000).toFixed(1);
         return task.error
-            ? `- ${task.name}: failed after ${seconds}s — ${task.error}`
-            : `- ${task.name}: completed in ${seconds}s`;
+            ? `- ${task.name}: ошибка через ${seconds} с — ${task.error}`
+            : `- ${task.name}: завершено за ${seconds} с`;
     });
 
     return [
         "## /ctx-dream",
         "",
-        `Started: ${new Date(result.startedAt).toISOString()}`,
-        `Finished: ${new Date(result.finishedAt).toISOString()}`,
-        `Lease holder: ${result.holderId}`,
+        `Начато: ${new Date(result.startedAt).toISOString()}`,
+        `Завершено: ${new Date(result.finishedAt).toISOString()}`,
+        `Владелец lease: ${result.holderId}`,
         "",
-        "### Tasks",
-        ...(taskLines.length > 0 ? taskLines : ["- No tasks ran."]),
+        "### Задачи",
+        ...(taskLines.length > 0 ? taskLines : ["- Задачи не запускались."]),
     ].join("\n");
 }
 
@@ -218,7 +221,7 @@ async function executeDreaming(
     if (!deps.dreamer?.config?.tasks?.length) {
         await deps.sendNotification(
             sessionId,
-            "## /ctx-dream\n\nDreaming is not configured for this project.",
+            "## /ctx-dream\n\nDreamer не настроен для этого проекта.",
             {},
         );
         throwSentinel("CTX-DREAM");
@@ -227,11 +230,15 @@ async function executeDreaming(
     // dream_queue table is created in initializeDatabase() — no ensureDreamQueueTable needed
     const entry = enqueueDream(deps.db, deps.dreamer.projectPath, "manual");
     if (!entry) {
-        await deps.sendNotification(sessionId, "Dream already queued for this project", {});
+        await deps.sendNotification(
+            sessionId,
+            "Dreamer уже поставлен в очередь для этого проекта",
+            {},
+        );
         throwSentinel("CTX-DREAM");
     }
 
-    await deps.sendNotification(sessionId, "Starting dream run...", {});
+    await deps.sendNotification(sessionId, "Запускаю dreamer...", {});
 
     const result = deps.dreamer.executeDream
         ? await deps.dreamer.executeDream(sessionId)
@@ -249,7 +256,7 @@ async function executeDreaming(
         sessionId,
         result
             ? summarizeDreamResult(result)
-            : "Dream queued, but another worker is already processing the queue.",
+            : "Dreamer поставлен в очередь, но другой worker уже обрабатывает очередь.",
         {},
     );
     throwSentinel("CTX-DREAM");
@@ -366,7 +373,7 @@ export function createMagicContextCommandHandler(deps: {
             if (isRecomp) {
                 const parsedArgs = parseRecompArgs(input.arguments);
                 if (parsedArgs.kind === "error") {
-                    result = `## Magic Recomp — Invalid Arguments\n\n${parsedArgs.message}`;
+                    result = `## Magic Recomp — некорректные аргументы\n\n${parsedArgs.message}`;
                 } else if (isTuiConnected()) {
                     // In TUI, push an RPC action so the TUI poller shows a confirmation dialog.
                     // Partial-range args fall through to the full-recomp dialog for now — TUI
@@ -376,7 +383,7 @@ export function createMagicContextCommandHandler(deps: {
                     throwSentinel(input.command);
                 } else if (!deps.executeRecomp) {
                     result =
-                        "## Magic Recomp\n\n/ctx-recomp is unavailable because the recomp handler is not configured.";
+                        "## Magic Recomp\n\n/ctx-recomp недоступен, потому что обработчик recomp не настроен.";
                 } else {
                     // Desktop double-tap confirmation (no native dialog available).
                     const argsKey =
@@ -396,7 +403,7 @@ export function createMagicContextCommandHandler(deps: {
                         if (parsedArgs.kind === "partial") {
                             await deps.sendNotification(
                                 sessionId,
-                                `## Magic Recomp\n\nPartial recomp started for range ${parsedArgs.range.start}-${parsedArgs.range.end}. Rebuilding the matching compartments now (facts unchanged).`,
+                                `## Magic Recomp\n\nЧастичная пересборка запущена для диапазона ${parsedArgs.range.start}-${parsedArgs.range.end}. Сейчас пересобираю соответствующие отсеки (факты не меняются).`,
                                 {},
                             );
                             result = await deps.executeRecomp(sessionId, {
@@ -405,7 +412,7 @@ export function createMagicContextCommandHandler(deps: {
                         } else {
                             await deps.sendNotification(
                                 sessionId,
-                                "## Magic Recomp\n\nHistorian recomp started. Rebuilding compartments and facts from raw session history now.",
+                                "## Magic Recomp\n\nПересборка historian запущена. Сейчас пересобираю отсеки и факты из сырой истории сессии.",
                                 {},
                             );
                             result = await deps.executeRecomp(sessionId);
@@ -425,45 +432,45 @@ export function createMagicContextCommandHandler(deps: {
                             if ("error" in snap) {
                                 // Clear stale confirmation — a snap error is not a pending intent.
                                 recompConfirmationBySession.delete(sessionId);
-                                result = `## Magic Recomp — Failed\n\n${snap.error}`;
+                                result = `## Magic Recomp — ошибка\n\n${snap.error}`;
                             } else {
                                 const replaced = snap.rangeCompartments.length;
                                 const preserved =
                                     snap.priorCompartments.length + snap.tailCompartments.length;
                                 const warningLines = [
-                                    "## ⚠️ Partial Recomp Confirmation Required",
+                                    "## Требуется подтверждение частичной пересборки",
                                     "",
-                                    `Requested range: \`${parsedArgs.range.start}-${parsedArgs.range.end}\``,
-                                    `Snapped to compartment boundaries: **messages ${snap.snapStart}-${snap.snapEnd}**`,
+                                    `Запрошенный диапазон: \`${parsedArgs.range.start}-${parsedArgs.range.end}\``,
+                                    `Приведено к границам отсеков: **сообщения ${snap.snapStart}-${snap.snapEnd}**`,
                                     "",
-                                    `This will **rebuild ${replaced} compartment(s)** in the snapped range.`,
-                                    `**${preserved} compartment(s)** outside the range will be preserved unchanged.`,
-                                    "Facts will not be re-extracted.",
+                                    `Будет **пересобрано отсеков: ${replaced}** в приведённом диапазоне.`,
+                                    `**Отсеков вне диапазона будет сохранено без изменений: ${preserved}.**`,
+                                    "Факты не будут извлекаться заново.",
                                     "",
-                                    "This operation:",
-                                    "- May take several minutes to tens of minutes depending on range size",
-                                    "- Will consume historian-model tokens for each chunk",
-                                    "- Is resumable if interrupted (staging preserved on failure)",
+                                    "Эта операция:",
+                                    "- Может занять от нескольких до десятков минут в зависимости от размера диапазона",
+                                    "- Использует токены модели historian для каждого фрагмента",
+                                    "- Может быть продолжена после прерывания (staging сохраняется при ошибке)",
                                     "",
-                                    `**To confirm, run \`/ctx-recomp ${parsedArgs.range.start}-${parsedArgs.range.end}\` again within 60 seconds.**`,
+                                    `**Для подтверждения снова выполните \`/ctx-recomp ${parsedArgs.range.start}-${parsedArgs.range.end}\` в течение 60 секунд.**`,
                                 ];
                                 result = warningLines.join("\n");
                             }
                         } else {
                             const warningLines = [
-                                "## ⚠️ Recomp Confirmation Required",
+                                "## Требуется подтверждение пересборки",
                                 "",
-                                `You currently have **${compartmentCount}** compartments.`,
-                                "Running /ctx-recomp will **regenerate all compartments and facts** from raw session history.",
+                                `Сейчас отсеков: **${compartmentCount}**.`,
+                                "Запуск /ctx-recomp **пересоздаст все отсеки и факты** из сырой истории сессии.",
                                 "",
-                                "This operation:",
-                                "- May take a long time (minutes to hours for long sessions)",
-                                "- Will consume significant tokens on your historian model",
-                                "- Cannot be interrupted cleanly once started",
+                                "Эта операция:",
+                                "- Может занять много времени (от минут до часов для длинных сессий)",
+                                "- Использует значительный объём токенов модели historian",
+                                "- Не может быть корректно прервана после запуска",
                                 "",
-                                "Tip: to rebuild only a specific message range, use `/ctx-recomp <start>-<end>` (e.g. `/ctx-recomp 1-11322`).",
+                                "Совет: чтобы пересобрать только конкретный диапазон сообщений, используйте `/ctx-recomp <start>-<end>` (например, `/ctx-recomp 1-11322`).",
                                 "",
-                                "**To confirm, run `/ctx-recomp` again within 60 seconds.**",
+                                "**Для подтверждения снова выполните `/ctx-recomp` в течение 60 секунд.**",
                             ];
                             result = warningLines.join("\n");
                         }

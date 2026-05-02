@@ -215,7 +215,7 @@ describe("createMagicContextCommandHandler", () => {
 
             expect(sendNotification).toHaveBeenCalledWith(
                 "ses-empty",
-                expect.stringContaining("No pending operations to flush."),
+                expect.stringContaining("Нет ожидающих операций для выполнения."),
                 {},
             );
         });
@@ -246,7 +246,7 @@ describe("createMagicContextCommandHandler", () => {
 
             expect(sendNotification).toHaveBeenCalledWith(
                 "ses-flush",
-                expect.stringContaining("2 dropped"),
+                expect.stringContaining("сброшено: 2"),
                 {},
             );
             expect(getPendingOpsCount(db, "ses-flush")).toBe(0);
@@ -287,17 +287,17 @@ describe("createMagicContextCommandHandler", () => {
                 [string, string, unknown]
             >;
             const [, text] = calls[0]!;
-            expect(text).toContain("## Magic Status");
-            expect(text).toContain("### Tags");
-            expect(text).toContain("### Pending Queue");
-            expect(text).toContain("### Cache TTL");
-            expect(text).toContain("### Rolling Nudges");
-            expect(text).toContain("- Active: 2");
-            expect(text).toContain("- Dropped: 1");
-            expect(text).toContain("- Drops: 1");
-            expect(text).toContain("Rolling anchor: 80,000 tokens");
-            expect(text).toContain("Effective interval: 10,000 tokens");
-            expect(text).toContain("**Protected tags:** 5");
+            expect(text).toContain("## Статус Magic Context");
+            expect(text).toContain("### Теги");
+            expect(text).toContain("### Очередь операций");
+            expect(text).toContain("### TTL кеша");
+            expect(text).toContain("### Напоминания о сжатии");
+            expect(text).toContain("- Активные: 2");
+            expect(text).toContain("- Сброшенные: 1");
+            expect(text).toContain("- Сбросы: 1");
+            expect(text).toContain("Точка отсчёта: 80");
+            expect(text).toContain("Эффективный интервал: 10");
+            expect(text).toContain("**Защищённые теги:** 5");
         });
 
         it("lists queued drop operations", async () => {
@@ -323,9 +323,9 @@ describe("createMagicContextCommandHandler", () => {
                 [string, string, unknown]
             >;
             const [, text] = calls[0]!;
-            expect(text).toContain("### Queued Operations");
+            expect(text).toContain("### Операции в очереди");
             expect(text).toContain("§10§ → drop");
-            expect(text).toContain("- Drops: 1");
+            expect(text).toContain("- Сбросы: 1");
         });
 
         it("returns defaults for an empty session", async () => {
@@ -349,10 +349,10 @@ describe("createMagicContextCommandHandler", () => {
                 [string, string, unknown]
             >;
             const [, text] = calls[0]!;
-            expect(text).toContain("- Active: 0");
-            expect(text).toContain("- Dropped: 0");
-            expect(text).toContain("- Total queued: 0");
-            expect(text).toContain("**Protected tags:** 2");
+            expect(text).toContain("- Активные: 0");
+            expect(text).toContain("- Сброшенные: 0");
+            expect(text).toContain("- Всего в очереди: 0");
+            expect(text).toContain("**Защищённые теги:** 2");
         });
     });
 
@@ -382,7 +382,7 @@ describe("createMagicContextCommandHandler", () => {
             expect(sendNotification).toHaveBeenNthCalledWith(
                 1,
                 "ses-recomp",
-                expect.stringContaining("Recomp Confirmation Required"),
+                expect.stringContaining("Требуется подтверждение пересборки"),
                 {},
             );
 
@@ -402,7 +402,7 @@ describe("createMagicContextCommandHandler", () => {
             expect(sendNotification).toHaveBeenNthCalledWith(
                 1,
                 "ses-recomp",
-                expect.stringContaining("Historian recomp started"),
+                expect.stringContaining("Пересборка historian запущена"),
                 {},
             );
             expect(sendNotification).toHaveBeenNthCalledWith(
@@ -464,13 +464,13 @@ describe("createMagicContextCommandHandler", () => {
             expect(sendNotification).toHaveBeenNthCalledWith(
                 1,
                 "ses-dream",
-                "Starting dream run...",
+                "Запускаю dreamer...",
                 {},
             );
             expect(sendNotification).toHaveBeenNthCalledWith(
                 2,
                 "ses-dream",
-                expect.stringContaining("### Tasks"),
+                expect.stringContaining("### Задачи"),
                 {},
             );
         });
@@ -519,7 +519,7 @@ describe("createMagicContextCommandHandler", () => {
             expect(sendNotification).toHaveBeenNthCalledWith(
                 3,
                 "ses-dream",
-                "Dream already queued for this project",
+                "Dreamer уже поставлен в очередь для этого проекта",
                 {},
             );
             expect(executeDream).toHaveBeenCalledTimes(1);
@@ -575,7 +575,7 @@ describe("createMagicContextCommandHandler", () => {
 
             expect(sendNotification).toHaveBeenCalledWith(
                 "ses-aug",
-                "🔍 Preparing augmentation… this may take 2-10s depending on your sidekick provider.",
+                "Готовлю дополнение контекста... это может занять 2-10 с в зависимости от провайдера sidekick.",
                 {},
             );
             expect(client.session.create).toHaveBeenCalledTimes(1);
@@ -611,7 +611,7 @@ describe("createMagicContextCommandHandler", () => {
 
             expect(sendNotification).toHaveBeenCalledWith(
                 "ses-aug-missing",
-                expect.stringContaining("Sidekick is not configured"),
+                expect.stringContaining("Sidekick не настроен"),
                 {},
             );
         });
@@ -659,8 +659,8 @@ describe("createMagicContextCommandHandler", () => {
         >;
         const [, flushText] = flushCalls[0]!;
         const [, statusText] = statusCalls[0]!;
-        expect(flushText).toContain("1 dropped");
-        expect(statusText).toContain("## Magic Status");
+        expect(flushText).toContain("сброшено: 1");
+        expect(statusText).toContain("## Статус Magic Context");
     });
 
     it("delivers notification text before throwing the sentinel", async () => {
@@ -683,7 +683,7 @@ describe("createMagicContextCommandHandler", () => {
         expect(sendNotification).toHaveBeenCalledTimes(1);
         expect(sendNotification).toHaveBeenCalledWith(
             "ses-notify",
-            expect.stringContaining("No pending operations to flush."),
+            expect.stringContaining("Нет ожидающих операций для выполнения."),
             {},
         );
     });
@@ -712,7 +712,7 @@ describe("createMagicContextCommandHandler", () => {
 
         expect(sendNotification).toHaveBeenCalledWith(
             "ses-stable-model",
-            expect.stringContaining("## Magic Status"),
+            expect.stringContaining("## Статус Magic Context"),
             {},
         );
     });
